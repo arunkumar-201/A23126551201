@@ -1,40 +1,42 @@
-const logger = require("../utils/logger");
+// 0/1 Knapsack based task selection
+// Maximizes impact within available mechanic hours
+
 function knapsack(tasks, capacity) {
   const n = tasks.length;
 
   const dp = Array(n + 1)
-    .fill()
+    .fill(null)
     .map(() => Array(capacity + 1).fill(0));
 
   for (let i = 1; i <= n; i++) {
-    const duration = tasks[i - 1].Duration;
-    const impact = tasks[i - 1].Impact;
+    const currentTask = tasks[i - 1];
 
-    for (let w = 0; w <= capacity; w++) {
-      if (duration <= w) {
-        dp[i][w] = Math.max(
-          impact + dp[i - 1][w - duration],
-          dp[i - 1][w]
+    for (let hours = 0; hours <= capacity; hours++) {
+      if (currentTask.Duration <= hours) {
+        dp[i][hours] = Math.max(
+          currentTask.Impact +
+            dp[i - 1][hours - currentTask.Duration],
+          dp[i - 1][hours]
         );
       } else {
-        dp[i][w] = dp[i - 1][w];
+        dp[i][hours] = dp[i - 1][hours];
       }
     }
   }
 
-  let w = capacity;
-  const selected = [];
+  const selectedTasks = [];
+  let remainingHours = capacity;
 
   for (let i = n; i > 0; i--) {
-    if (dp[i][w] !== dp[i - 1][w]) {
-      selected.push(tasks[i - 1]);
-      w -= tasks[i - 1].Duration;
+    if (dp[i][remainingHours] !== dp[i - 1][remainingHours]) {
+      selectedTasks.push(tasks[i - 1]);
+      remainingHours -= tasks[i - 1].Duration;
     }
   }
 
   return {
     maxImpact: dp[n][capacity],
-    selectedTasks: selected.reverse(),
+    selectedTasks: selectedTasks.reverse()
   };
 }
 

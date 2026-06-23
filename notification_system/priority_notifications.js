@@ -22,30 +22,31 @@ const notifications = [
   }
 ];
 
-const priorityMap = {
-  Placement: 100,
-  Result: 70,
-  Event: 40
-};
+function getPriority(type) {
+  if (type === "Placement") return 100;
+  if (type === "Result") return 70;
+  return 40;
+}
 
-const result = notifications
-  .filter(item => !item.read)
-  .sort((a, b) => {
-    const priorityDiff =
-      priorityMap[b.type] - priorityMap[a.type];
+const unreadNotifications = notifications.filter(
+  notification => notification.read === false
+);
 
-    if (priorityDiff !== 0) {
-      return priorityDiff;
-    }
+unreadNotifications.sort((a, b) => {
+  const priorityDiff =
+    getPriority(b.type) - getPriority(a.type);
 
-    return new Date(b.timestamp) - new Date(a.timestamp);
-  })
-  .slice(0, 10);
+  if (priorityDiff !== 0) {
+    return priorityDiff;
+  }
+
+  return new Date(b.timestamp) - new Date(a.timestamp);
+});
 
 console.log("Top Unread Notifications\n");
 
-result.forEach((item, index) => {
+unreadNotifications.forEach((notification, index) => {
   console.log(
-    `${index + 1}. ${item.type} - ${item.message}`
+    `${index + 1}. ${notification.type} - ${notification.message}`
   );
 });
