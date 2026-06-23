@@ -1,3 +1,4 @@
+const logger = require("../utils/logger");
 function knapsack(tasks, capacity) {
   const n = tasks.length;
 
