@@ -1,15 +1,21 @@
-function logger(stack, level, packageName, message) {
-  const timestamp = new Date().toISOString();
-
+function logger(
+  stack,
+  level,
+  packageName,
+  message
+) {
   const logEntry = {
-    timestamp,
+    timestamp:
+      new Date().toISOString(),
     stack,
     level,
     package: packageName,
-    message,
+    message
   };
 
-  console.log(JSON.stringify(logEntry, null, 2));
+  console.log(
+    JSON.stringify(logEntry, null, 2)
+  );
 }
 
 module.exports = logger;

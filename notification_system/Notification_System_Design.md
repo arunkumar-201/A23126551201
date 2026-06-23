@@ -2,8 +2,6 @@
 
 ## Stage 1: API Design
 
-### Get All Notifications
-
 GET /notifications
 
 Response:

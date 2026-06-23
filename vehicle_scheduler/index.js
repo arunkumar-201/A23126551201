@@ -1,9 +1,17 @@
 const fs = require("fs");
 const { getDepots, getVehicles } = require("./api");
 const knapsack = require("./scheduler");
+const logger = require("../utils/logger");
 
 async function main() {
   try {
+    logger(
+      "backend",
+      "info",
+      "vehicle_scheduler",
+      "Fetching depots and vehicles"
+    );
+
     const depotsData = await getDepots();
     const vehiclesData = await getVehicles();
 
@@ -15,28 +23,49 @@ async function main() {
     depots.forEach((depot) => {
       const capacity = depot.MechanicHours;
 
-      const output = knapsack(vehicles, capacity);
+      const output = knapsack(
+        vehicles,
+        capacity
+      );
 
       result += `Depot ID: ${depot.ID}\n`;
       result += `Capacity: ${capacity}\n`;
       result += `Maximum Impact: ${output.maxImpact}\n\n`;
 
-      result += `Selected Tasks:\n`;
+      output.selectedTasks.forEach(
+        (task) => {
+          result += `TaskID: ${task.TaskID}\n`;
+          result += `Duration: ${task.Duration}\n`;
+          result += `Impact: ${task.Impact}\n\n`;
+        }
+      );
 
-      output.selectedTasks.forEach((task) => {
-        result += `TaskID: ${task.TaskID}\n`;
-        result += `Duration: ${task.Duration}\n`;
-        result += `Impact: ${task.Impact}\n\n`;
-      });
-
-      result += `----------------------------------\n`;
+      result +=
+        "----------------------------------\n";
     });
 
-    fs.writeFileSync("./vehicle_scheduler/output.txt", result);
+    fs.writeFileSync(
+      "./vehicle_scheduler/output.txt",
+      result
+    );
 
-    console.log("Output generated successfully.");
+    logger(
+      "backend",
+      "info",
+      "vehicle_scheduler",
+      "Output generated successfully"
+    );
+
+    console.log(result);
   } catch (error) {
-    console.error(error.message);
+    logger(
+      "backend",
+      "error",
+      "vehicle_scheduler",
+      error.message
+    );
+
+    console.log(error.message);
   }
 }
 
